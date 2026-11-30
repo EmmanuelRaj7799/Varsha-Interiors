@@ -2,5 +2,5 @@
   "name": "Varsha Interiors",
   "description": "Explore thoughtful residential and commercial interior design concepts with Varsha Interiors in Himayatnagar, Hyderabad. Book a consultation or connect on WhatsApp.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
