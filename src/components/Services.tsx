@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PROPOSED_SERVICES } from '../data/studioData';
-import { isFinePointer, prefersReducedMotion } from '../utils/animations';
+import { gsap, isFinePointer, prefersReducedMotion } from '../utils/animations';
 import { MediaImage } from './MediaImage';
 
 interface ServicesProps {
@@ -10,9 +10,56 @@ interface ServicesProps {
 
 export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const canFloatPreview = useRef(false);
+
+  useEffect(() => {
+    if (!prefersReducedMotion()) {
+      const ctx = gsap.context(() => {
+        const rows = sectionRef.current?.querySelectorAll('.service-row-anim') ?? [];
+        rows.forEach((row) => {
+          const img = row.querySelector('.service-mobile-img');
+          gsap.fromTo(
+            row,
+            { y: 26, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.75,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          );
+
+          if (img) {
+            gsap.fromTo(
+              img,
+              { clipPath: 'inset(12% 0% 12% 0%)', scale: 1.06 },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                scale: 1,
+                duration: 0.95,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: img,
+                  start: 'top 88%',
+                  once: true,
+                },
+              }
+            );
+          }
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    }
+  }, []);
 
   useEffect(() => {
     canFloatPreview.current = isFinePointer() && !prefersReducedMotion();
@@ -41,6 +88,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
   return (
     <section
       id="services"
+      ref={sectionRef}
       onMouseMove={handleMouseMove}
       className="relative bg-[#F5F1E9] text-[#20201D] pt-32 sm:pt-36 lg:pt-40 pb-24 sm:pb-32 lg:pb-40"
     >
@@ -71,7 +119,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                 key={service.number}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                className="group relative transition-colors duration-300 hover:bg-[#E9E2D7]/55"
+                className="service-row-anim group relative transition-colors duration-300 hover:bg-[#E9E2D7]/55"
               >
                 <button
                   type="button"
@@ -108,7 +156,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   </div>
 
                   {/* Mobile Direct Preview Image */}
-                  <div className="lg:hidden col-span-1 aspect-[16/9] w-full overflow-hidden bg-[#E9E2D7] mt-2">
+                  <div className="service-mobile-img lg:hidden col-span-1 aspect-[16/9] w-full overflow-hidden bg-[#E9E2D7] mt-2">
                     <MediaImage
                       src={service.image}
                       alt={service.alt}

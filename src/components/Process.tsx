@@ -5,6 +5,8 @@ import { gsap, prefersReducedMotion } from '../utils/animations';
 export const Process: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const mobileProgressRef = useRef<HTMLDivElement>(null);
+  const mobileListRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
@@ -29,6 +31,45 @@ export const Process: React.FC = () => {
               );
               setActiveStep(idx);
             },
+          },
+        }
+      );
+
+      gsap.fromTo(
+        mobileProgressRef.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: mobileListRef.current,
+            start: 'top 75%',
+            end: 'bottom 75%',
+            scrub: 0.4,
+            onUpdate: (self) => {
+              const idx = Math.min(
+                PROCESS_STEPS.length - 1,
+                Math.floor(self.progress * PROCESS_STEPS.length)
+              );
+              setActiveStep(idx);
+            },
+          },
+        }
+      );
+
+      gsap.fromTo(
+        mobileListRef.current?.querySelectorAll('.process-mobile-step') ?? [],
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: mobileListRef.current,
+            start: 'top 82%',
+            once: true,
           },
         }
       );
@@ -103,26 +144,54 @@ export const Process: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Vertical Timeline */}
-        <div className="lg:hidden pt-12 space-y-8">
-          {PROCESS_STEPS.map((step) => (
+        {/* Mobile Vertical Animated Timeline */}
+        <div ref={mobileListRef} className="lg:hidden relative pt-12 pl-7 space-y-8">
+          <div className="absolute left-1.5 top-12 bottom-4 w-[1px] bg-[#8C7964]/25">
             <div
-              key={step.number}
-              className="grid grid-cols-12 gap-4 pb-8 border-b border-[#8C7964]/20 last:border-b-0"
-            >
-              <div className="col-span-3 text-xs tracking-[0.22em] text-[#A78B67] font-medium tabular-nums pt-1">
-                {step.number}
+              ref={mobileProgressRef}
+              className="w-full h-full bg-[#A78B67] origin-top"
+            />
+          </div>
+
+          {PROCESS_STEPS.map((step, idx) => {
+            const isActive = idx <= activeStep;
+            return (
+              <div
+                key={step.number}
+                onClick={() => setActiveStep(idx)}
+                className={`process-mobile-step relative pb-8 border-b border-[#8C7964]/20 last:border-b-0 transition-opacity duration-500 ${
+                  isActive ? 'opacity-100' : 'opacity-55'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full border transition-colors duration-300 ${
+                    idx === activeStep
+                      ? 'bg-[#A78B67] border-[#A78B67]'
+                      : isActive
+                      ? 'bg-[#8C7964] border-[#8C7964]'
+                      : 'bg-[#F5F1E9] border-[#8C7964]/45'
+                  }`}
+                />
+
+                <div className="space-y-2">
+                  <span
+                    className={`block text-xs tracking-[0.22em] font-medium tabular-nums ${
+                      idx === activeStep ? 'text-[#A78B67]' : 'text-[#8C7964]'
+                    }`}
+                  >
+                    {step.number}
+                  </span>
+                  <h3 className="font-serif text-2xl font-light tracking-wide text-[#20201D]">
+                    {step.phase}
+                  </h3>
+                  <p className="text-sm text-[#20201D]/75 font-light leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
               </div>
-              <div className="col-span-9 space-y-2">
-                <h3 className="font-serif text-2xl font-light tracking-wide text-[#20201D]">
-                  {step.phase}
-                </h3>
-                <p className="text-sm text-[#20201D]/75 font-light leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

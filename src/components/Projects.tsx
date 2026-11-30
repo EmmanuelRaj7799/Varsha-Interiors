@@ -44,37 +44,32 @@ export const Projects: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [filteredArchive.length]);
 
-  // Horizontal GSAP scroll for the 4 Editorial Concept Projects on desktop
+  // Horizontal GSAP scroll for the 4 Editorial Concept Projects across Desktop & Mobile
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      const ctx = gsap.context(() => {
-        const track = trackRef.current;
-        const wrapper = horizontalWrapperRef.current;
-        if (!track || !wrapper) return;
+    const ctx = gsap.context(() => {
+      const track = trackRef.current;
+      const wrapper = horizontalWrapperRef.current;
+      if (!track || !wrapper) return;
 
-        const getScrollDistance = () => track.scrollWidth - window.innerWidth + 96;
+      const getScrollDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
 
-        gsap.to(track, {
-          x: () => -Math.max(0, getScrollDistance()),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: wrapper,
-            start: 'top top',
-            end: () => `+=${Math.max(600, getScrollDistance())}`,
-            pin: true,
-            scrub: 0.75,
-            invalidateOnRefresh: true,
-          },
-        });
-      }, horizontalWrapperRef);
+      gsap.to(track, {
+        x: () => -getScrollDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top top',
+          end: () => `+=${Math.max(500, getScrollDistance())}`,
+          pin: true,
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+        },
+      });
+    }, horizontalWrapperRef);
 
-      return () => ctx.revert();
-    });
-
-    return () => mm.revert();
+    return () => ctx.revert();
   }, []);
 
   const openConceptsLightbox = (idx: number) => {
@@ -107,45 +102,45 @@ export const Projects: React.FC = () => {
 
   return (
     <section id="projects" className="bg-[#E9E2D7] text-[#20201D]">
-      {/* PART A: Horizontal Scroll Concept Showcase (Desktop Pinned) */}
+      {/* PART A: Horizontal Scroll Concept Showcase (Pinned on Desktop & Mobile) */}
       <div
         ref={horizontalWrapperRef}
-        className="overflow-hidden lg:h-screen lg:flex lg:flex-col lg:justify-between"
+        className="overflow-hidden h-[100svh] flex flex-col justify-between"
       >
-        <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 lg:pt-24 pb-6 lg:pb-4 shrink-0">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-3 sm:pb-4 shrink-0">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <span className="block text-xs tracking-[0.24em] uppercase text-[#8C7964] font-medium mb-2 tabular-nums">
+              <span className="block text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#8C7964] font-medium mb-1.5 tabular-nums">
                 03 · Selected Spaces
               </span>
-              <h2 className="font-serif text-[clamp(2.1rem,3.8vw,3.6rem)] leading-[1.02] font-light tracking-[-0.02em]">
+              <h2 className="font-serif text-[clamp(1.9rem,3.8vw,3.6rem)] leading-[1.02] font-light tracking-[-0.02em]">
                 Spaces Worth <span className="italic text-[#8C7964]">Experiencing.</span>
               </h2>
             </div>
 
-            <p className="max-w-sm text-xs tracking-[0.12em] text-[#8C7964]">
+            <p className="max-w-sm text-[11px] sm:text-xs tracking-[0.1em] text-[#8C7964]">
               Visual demonstration concepts crafted to illustrate Varsha Interiors&apos; spatial aesthetic.
             </p>
           </div>
         </div>
 
-        {/* Desktop Horizontal Track / Mobile Vertical Grid */}
-        <div className="lg:flex-1 lg:min-h-0 lg:flex lg:items-center pb-16 lg:pb-8">
+        {/* Horizontal Track (Mobile, Tablet & Desktop) */}
+        <div className="flex-1 min-h-0 flex items-center pb-6 sm:pb-8">
           <div
             ref={trackRef}
             data-cursor="drag"
-            className="px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row lg:w-max gap-8 lg:gap-10"
+            className="px-5 sm:px-8 lg:px-12 flex flex-row w-max gap-6 sm:gap-8 lg:gap-10"
           >
             {DEMONSTRATION_PROJECTS.map((project, idx) => (
               <article
                 key={project.id}
                 data-cursor="view"
-                className="group lg:w-[46vw] xl:w-[42vw] shrink-0 flex flex-col"
+                className="group w-[84vw] sm:w-[66vw] lg:w-[46vw] xl:w-[42vw] shrink-0 flex flex-col"
               >
                 <button
                   type="button"
                   onClick={() => openConceptsLightbox(idx)}
-                  className="relative aspect-[16/10] lg:aspect-auto lg:h-[44vh] w-full overflow-hidden bg-[#171714] text-left cursor-pointer"
+                  className="relative h-[38svh] sm:h-[42svh] lg:h-[44vh] w-full overflow-hidden bg-[#171714] text-left cursor-pointer"
                   aria-label={`View ${project.title} full-screen concept`}
                 >
                   <MediaImage
@@ -158,29 +153,29 @@ export const Projects: React.FC = () => {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-[#171714]/65 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity"
                   />
-                  <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-[#F8F5EF]/95 text-[#171714] px-4 py-2 text-[11px] tracking-[0.18em] uppercase font-medium">
+                  <span className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 inline-flex items-center gap-2 bg-[#F8F5EF]/95 text-[#171714] px-3.5 py-2 text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-medium">
                     <span>View Concept</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                 </button>
 
-                <div className="pt-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-[#8C7964]/30 pb-3">
+                <div className="pt-3 sm:pt-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 border-b border-[#8C7964]/30 pb-2.5 sm:pb-3">
                   <div>
-                    <div className="flex items-center gap-3 text-[11px] tracking-[0.2em] uppercase text-[#8C7964] tabular-nums">
+                    <div className="flex items-center gap-2 text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[#8C7964] tabular-nums">
                       <span>{project.number}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{project.statusLabel}</span>
+                      <span className="truncate">Demonstration Concept</span>
                     </div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-light mt-1 tracking-wide">
+                    <h3 className="font-serif text-xl sm:text-2xl font-light mt-0.5 tracking-wide">
                       {project.title}
                     </h3>
                   </div>
-                  <span className="text-xs tracking-[0.14em] uppercase text-[#8C7964] shrink-0">
+                  <span className="text-[11px] sm:text-xs tracking-[0.14em] uppercase text-[#8C7964] shrink-0">
                     {project.category}
                   </span>
                 </div>
 
-                <p className="mt-2.5 text-xs sm:text-sm text-[#20201D]/75 font-light max-w-xl leading-relaxed line-clamp-2">
+                <p className="mt-2 text-xs sm:text-sm text-[#20201D]/75 font-light max-w-xl leading-relaxed line-clamp-2">
                   {project.summary}
                 </p>
               </article>
